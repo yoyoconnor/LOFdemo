@@ -1,0 +1,8 @@
+Reference: 290 points x 3 features; queries: 506
+k= 4  novelty: max |ours - sklearn| = 4.90e-13   batch: 2.19e-13   PASS
+k=10  novelty: max |ours - sklearn| = 7.47e-14   batch: 5.45e-14   PASS
+k=20  novelty: max |ours - sklearn| = 3.95e-14   batch: 2.78e-14   PASS
+worked example (k=2): ours [1.0, 1.0, 1.0, 1.0, 2.118]  sklearn [1.0, 1.0, 1.0, 1.0, 2.118]  PASS
+
+scikit-learn 1.9.1, numpy 2.5.3
+ALL MATCH

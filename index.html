@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-</head><body style="margin:0">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Live 3D demonstration of Local Outlier Factor anomaly detection on simulated host telemetry.">
 <title>LOF Threat Field</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@300;500;800&family=Geist+Mono:wght@300;400;500&display=swap">
 <style>
@@ -15,6 +17,7 @@
   color-scheme:dark;
 }
 html,body{height:100%}
+body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--void);color:var(--fg);font-family:var(--f-mono);overflow:hidden;-webkit-font-smoothing:antialiased}
 #stage{position:fixed;inset:0;cursor:grab;touch-action:none}
@@ -124,6 +127,8 @@ body{background:var(--void);color:var(--fg);font-family:var(--f-mono);overflow:h
 @media (max-width:600px){.hint{display:none}.tune{grid-template-columns:1fr 1fr}.gname{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+</head>
+<body>
 
 <div id="stage" aria-label="Interactive 3D feature space. Drag to orbit, scroll to zoom."></div>
 
@@ -183,40 +188,32 @@ body{background:var(--void);color:var(--fg);font-family:var(--f-mono);overflow:h
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="src/lof.js"></script>
+<script src="src/scenario.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(!window.THREE){document.body.insertAdjacentHTML('beforeend','<div class="fail">The 3D engine could not load. Check your connection and reload.</div>');return;}
 
-/* ================= data + LOF ================= */
-function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const seeded=mulberry32(7);
-const gauss=(r=Math.random)=>{const u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-const GROUPS=[
-  {id:'prx',name:'Proxy servers',prefix:'PRX',c:[5.5,3.2,1.0],s:[1.1,1.0,.9],n:60,w:.16,rgb:[.50,.58,1.0],r:.13},
-  {id:'ws', name:'Workstations', prefix:'WS', c:[0,0,2.4],s:[.55,.5,.6],n:150,w:.56,rgb:[.35,.82,.95],r:.105},
-  {id:'pos',name:'POS kiosks',   prefix:'POS',c:[-4.6,-2.6,-2.2],s:[.16,.14,.18],n:80,w:.28,rgb:[1.0,.80,.50],r:.06},
-];
-const sample=(g,r)=>g.c.map((c,i)=>c+gauss(r)*g.s[i]);
-const ref=[],refG=[];GROUPS.forEach((g,gi)=>{for(let i=0;i<g.n;i++){ref.push(sample(g,seeded));refG.push(gi)}});
-const N=ref.length,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-let K=10,TAU=1.8,kd=new Float64Array(N),lrd=new Float64Array(N),gTau=2;
-function fit(){const nb=[];for(let i=0;i<N;i++){const a=[];for(let j=0;j<N;j++)if(j!==i)a.push([dist(ref[i],ref[j]),j]);a.sort((x,y)=>x[0]-y[0]);nb[i]=a.slice(0,K);kd[i]=a[K-1][0];}
-  for(let i=0;i<N;i++){let s=0;for(const[d,o]of nb[i])s+=Math.max(kd[o],d);lrd[i]=K/s;}
-  const s=[...kd].sort((a,b)=>a-b);gTau=s[Math.floor(.98*(N-1))];}
-function score(q){const a=ref.map((p,j)=>[dist(q,p),j]).sort((x,y)=>x[0]-y[0]).slice(0,K);let reach=0,m=0;for(const[d,o]of a){reach+=Math.max(kd[o],d);m+=lrd[o];}
-  const lq=K/reach,mn=m/K;return{lof:mn/lq,lrdq:lq,meanN:mn,nbrs:a.map(x=>x[1]),kdq:a[K-1][0]};}
+/* ================= data + LOF =================
+   The algorithm lives in src/lof.js and the synthetic network in src/scenario.js.
+   This block only adapts them to the names the visualisation uses. */
+if(!window.LOF||!window.Scenario){document.body.insertAdjacentHTML('beforeend','<div class="fail">The LOF code did not load. Keep index.html next to the src folder and reload.</div>');return;}
+const {mulberry32}=Scenario;
+const gauss=(r=Math.random)=>Scenario.gauss(r);
+const VIS=[{rgb:[.50,.58,1.0],r:.13},{rgb:[.35,.82,.95],r:.105},{rgb:[1.0,.80,.50],r:.06}];
+const GROUPS=Scenario.GROUPS.map((g,i)=>Object.assign({},g,VIS[i]));
+const sample=(g,r=Math.random)=>Scenario.sample(g,r);
+const REF=Scenario.makeReference(7);
+const ref=REF.points,refG=REF.groups;
+const N=ref.length,dist=LOF.euclidean;
+let K=10,TAU=1.8,kd,lrd,gTau=2,model;
+function fit(){model=LOF.fit(ref,K);kd=model.kDistance;lrd=model.lrd;gTau=LOF.globalKnnThreshold(model,.98);}
+function score(q){const r=LOF.score(model,q);return{lof:r.lof,lrdq:r.lrd,meanN:r.meanNeighborLrd,nbrs:r.neighbors,kdq:r.kDistance};}
 fit();
-const ATT={
-  beacon:{label:'Kiosk beaconing',truth:'attack',g:2,f:()=>{const c=GROUPS[2].c,kio=ref.filter((_,i)=>refG[i]===2),jx=gauss()*.04,jz=gauss()*.04;let lo=0,hi=3;
-    for(let it=0;it<40;it++){const m=(lo+hi)/2;const d=Math.min(...kio.map(q=>dist([c[0]+jx,c[1]+m,c[2]+jz],q)));if(d<.5)lo=m;else hi=m;}return[c[0]+jx,c[1]+hi,c[2]+jz];}},
-  exfil:{label:'Overnight exfiltration',truth:'attack',g:1,f:()=>[2.7+gauss()*.15,.4+gauss()*.15,2.4+gauss()*.2]},
-  lateral:{label:'Lateral sweep',truth:'attack',g:1,f:()=>[-1+gauss()*.6,5.6+gauss()*.4,5.2+gauss()*.4]},
-  slow:{label:'Slow & low intrusion',truth:'attack',g:1,f:()=>{const g=GROUPS[1];return g.c.map((c,i)=>c+(i===0?1.1:.5)*g.s[i]*(.8+Math.random()*.4))}},
-  peer:{label:null,truth:'normal',g:1,f:()=>GROUPS[1].c.map((c,i)=>c+gauss()*GROUPS[1].s[i]*.45)},
-  backup:{label:'Scheduled backup',truth:'benign',g:1,f:()=>[2.25+gauss()*.12,-.35+gauss()*.1,2.2+gauss()*.15]},
-};
+const ATT={};
+for(const [key,c] of Object.entries(Scenario.CASES))ATT[key]={label:key==='peer'?null:c.label,truth:c.truth,g:c.group,f:()=>c.generate(Math.random,REF)};
 
 /* ================= renderer + post ================= */
 let renderer;
@@ -625,5 +622,5 @@ setTimeout(()=>story.start(),RM?200:2300);
 requestAnimationFrame(frame);
 })();
 </script>
-
-</body></html>
+</body>
+</html>

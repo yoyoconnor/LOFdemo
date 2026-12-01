@@ -1,0 +1,61 @@
+LOF PROOF OF CONCEPT – VIDEO SCRIPT (~5 min)
+
+How to record: Open Voice Memos (Settings > Apps > Voice Memos > Audio Quality > Lossless). Record somewhere quiet. Say "LOF" as letters (L-O-F) and "SIEM" as "sim." Wait 2 sec before and after each paragraph, and record each paragraph as its own memo. Name each memo with your name and the paragraph number (e.g. "Sam 2"), then send it here with Share > Messages. Brackets [like this] are what's on screen, don't read them.
+
+PART 1: INTRODUCTION (~1 min)
+
+1. CONNOR
+
+(1) [Demo opening shot] Our project is a working implementation of the Local Outlier Factor, or LOF, the algorithm from our research paper.
+
+(2) The problem is anomaly detection in security. EDR and SIEM tools have to flag behavior that no signature describes. But normal behavior isn't the same everywhere. A proxy server talks to many hosts every hour, while a point-of-sale kiosk talks to almost nobody. So one global threshold for "unusual" either floods analysts with alerts or misses attacks.
+
+(3) LOF solves this by comparing each host with its nearest neighbors instead of with the whole network. Our implementation shows that working on a simulated network, including where it succeeds and where it fails.
+
+PART 2: IMPLEMENTATION OVERVIEW (~1 min)
+
+2. JACKSON
+
+(1) [Project folder, then src/lof.js] We wrote LOF from scratch in JavaScript, in one file called lof.js, with no dependencies. It has three main functions. fit builds the model from a reference set of normal behavior. score rates a new host-hour against that reference. And batchScores scores every reference point, which we use to check the worked example from our paper.
+
+(2) [src/scenario.js] A second module, scenario.js, generates our test network: two hundred ninety host-hours across three peer groups, proxies, workstations and kiosks. Each one has three features: outbound bytes, unique destinations and processes spawned. It's seeded, so every run gives the same numbers.
+
+3. ELLA
+
+(1) [fit and score functions in lof.js] Our biggest decision was novelty mode. We fit LOF once on normal behavior, then score new activity against it, and new points never join the reference. That way a burst of similar attacks can't hide each other.
+
+(2) We used exact brute-force neighbor search to keep the results precise, and we added a simple global nearest-neighbor detector as a baseline to compare against.
+
+(3) [README library table] For libraries: Three.js only draws the 3D graphics, and we used scikit-learn only to verify our results. Every LOF score comes from our own code.
+
+PART 3: DEMONSTRATION (~2 min)
+
+4. SAM
+
+(1) [Browser demo, the three clusters] Here's the program running. This is the reference network. Proxies are wide and loose, workstations are in the middle, and kiosks are packed tightly together.
+
+(2) [Ordinary workstation lands, beams to neighbors] First test case: an ordinary workstation hour. LOF finds its ten nearest neighbors, shown by these lines, and compares densities. It scores close to one, which means it's about as dense as its neighbors. It fits in, so there's no alert.
+
+(3) [Kiosk beacon lands, light pillar] Second test case: a kiosk starts reaching more destinations than any kiosk in the reference. It's only point five from its nearest kiosk, which is closer than two neighboring proxies usually sit. So the global rule sees nothing wrong and misses it. But its kiosk neighbors are about three times denser than it is, so LOF scores it around three. Alert raised.
+
+5. ISABELLA
+
+(1) [Exfiltration and lateral sweep] LOF also catches louder attacks like data exfiltration and a lateral sweep. The sweep is so far out that the global rule catches it too.
+
+(2) [Backup job alert, amber] Here's a scheduled backup. It's legitimate, but it's rare for a workstation, so LOF flags it. That's a false alarm, and it shows LOF measures difference, not intent.
+
+(3) [Slow & low lands, no alert] And here's an attacker who stays inside normal workstation levels. LOF scores it near one and misses it, which is exactly the limitation our paper predicted.
+
+(4) [Terminal: node cli/run_cases.js] We also run every case from the command line. The same code prints each step of the calculation, and our unit tests reproduce the worked example from our paper exactly.
+
+PART 4: RESULTS AND LIMITATIONS (~1 min 15 sec)
+
+6. KINNARI
+
+(1) [Terminal: false-alarm section of cases.txt] The results matched what we expected. LOF caught the kiosk the global rule missed. On two thousand normal host-hours, both detectors raised about two percent false alarms. But the global rule put every one of them on proxies and never looked inside the kiosk group. LOF spread them evenly.
+
+(2) [Terminal: crosscheck_sklearn.py output] To verify our implementation, we compared it with scikit-learn on over five hundred test points. The scores matched to about twelve decimal places. Performance was fine at this size: about fifty microseconds to score each host-hour on our laptop.
+
+(3) [README limitations] Our limitations: the data is simulated, there are only three features, and brute-force search won't scale to the two hundred forty thousand host-hours a day a large company produces. We also picked k and the threshold by hand.
+
+(4) With more time, we'd test on a real dataset like BETH, add incremental LOF for streaming data, use faster approximate neighbor search, and explain which feature caused each alert.

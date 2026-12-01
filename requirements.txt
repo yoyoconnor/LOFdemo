@@ -1,0 +1,4 @@
+# Only needed for the optional scikit-learn cross-check (tests/crosscheck_sklearn.py).
+# The demo, the CLI and the unit tests need nothing but Node.js 18+ and a browser.
+numpy>=1.24
+scikit-learn>=1.3

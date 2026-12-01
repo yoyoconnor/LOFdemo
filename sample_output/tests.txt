@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: worked example: unit square plus P = (3, 0), k = 2
+ok 1 - worked example: unit square plus P = (3, 0), k = 2
+  ---
+  duration_ms: 1.81052
+  type: 'test'
+  ...
+# Subtest: Fig. 2: p next to a dense cluster scores 1.92, q in the sparse cluster 0.92
+ok 2 - Fig. 2: p next to a dense cluster scores 1.92, q in the sparse cluster 0.92
+  ---
+  duration_ms: 4.340303
+  type: 'test'
+  ...
+# Subtest: points inside a uniform grid score about 1
+ok 3 - points inside a uniform grid score about 1
+  ---
+  duration_ms: 6.49564
+  type: 'test'
+  ...
+# Subtest: LOF is unchanged by scaling and shifting every feature together
+ok 4 - LOF is unchanged by scaling and shifting every feature together
+  ---
+  duration_ms: 29.633473
+  type: 'test'
+  ...
+# Subtest: novelty mode never changes the fitted reference
+ok 5 - novelty mode never changes the fitted reference
+  ---
+  duration_ms: 16.952795
+  type: 'test'
+  ...
+# Subtest: score() returns the parts of the LOF ratio consistently
+ok 6 - score() returns the parts of the LOF ratio consistently
+  ---
+  duration_ms: 17.022542
+  type: 'test'
+  ...
+# Subtest: duplicate points give a finite score
+ok 7 - duplicate points give a finite score
+  ---
+  duration_ms: 0.263092
+  type: 'test'
+  ...
+# Subtest: bad input is rejected with a clear error
+ok 8 - bad input is rejected with a clear error
+  ---
+  duration_ms: 0.51433
+  type: 'test'
+  ...
+# Subtest: same seed, same reference and scores
+ok 9 - same seed, same reference and scores
+  ---
+  duration_ms: 29.597501
+  type: 'test'
+  ...
+# Subtest: scenario outcomes hold for 50 different case seeds (k = 10, tau = 1.8)
+ok 10 - scenario outcomes hold for 50 different case seeds (k = 10, tau = 1.8)
+  ---
+  duration_ms: 37.0313
+  type: 'test'
+  ...
+# Subtest: the global k-NN rule cannot see inside the dense kiosk group
+ok 11 - the global k-NN rule cannot see inside the dense kiosk group
+  ---
+  duration_ms: 13.735319
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 219.695273

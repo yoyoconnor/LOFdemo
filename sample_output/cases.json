@@ -1,0 +1,193 @@
+{
+  "params": {
+    "k": 10,
+    "tau": 1.8,
+    "case_seed": 2026,
+    "reference_seed": 7,
+    "reference_size": 290,
+    "features": 3
+  },
+  "global_knn_cutoff": 1.9190241727762107,
+  "cases": [
+    {
+      "case": "peer",
+      "label": "Ordinary workstation hour",
+      "truth": "normal",
+      "point": [
+        -0.098,
+        -0.2435,
+        2.4273
+      ],
+      "lof": 0.9440398930182704,
+      "lrd": 3.134832089252915,
+      "meanNeighborLrd": 2.959406550168563,
+      "kDistance": 0.31611580213402685,
+      "lof_verdict": "ok",
+      "global_verdict": "ok",
+      "neighbors": {
+        "WS": 10
+      }
+    },
+    {
+      "case": "beacon",
+      "label": "Kiosk beaconing",
+      "truth": "attack",
+      "point": [
+        -4.5808,
+        -1.7614,
+        -2.1678
+      ],
+      "lof": 3.00078382339547,
+      "lrd": 1.5813974346795932,
+      "meanNeighborLrd": 4.745431840345617,
+      "kDistance": 0.7300463663880157,
+      "lof_verdict": "tp",
+      "global_verdict": "miss",
+      "neighbors": {
+        "POS": 10
+      }
+    },
+    {
+      "case": "exfil",
+      "label": "Overnight exfiltration",
+      "truth": "attack",
+      "point": [
+        2.6593,
+        0.512,
+        2.3387
+      ],
+      "lof": 2.852976686564194,
+      "lrd": 0.563352353131269,
+      "meanNeighborLrd": 1.6072311298045894,
+      "kDistance": 1.9690574121354159,
+      "lof_verdict": "tp",
+      "global_verdict": "tp",
+      "neighbors": {
+        "WS": 10
+      }
+    },
+    {
+      "case": "lateral",
+      "label": "Lateral sweep",
+      "truth": "attack",
+      "point": [
+        -0.4611,
+        6.1161,
+        5.1559
+      ],
+      "lof": 8.090224542848926,
+      "lrd": 0.1727782493081533,
+      "meanNeighborLrd": 1.3978148330232922,
+      "kDistance": 5.979298598521541,
+      "lof_verdict": "tp",
+      "global_verdict": "tp",
+      "neighbors": {
+        "WS": 10
+      }
+    },
+    {
+      "case": "slow",
+      "label": "Slow & low intrusion",
+      "truth": "attack",
+      "point": [
+        0.6723,
+        0.2953,
+        2.7531
+      ],
+      "lof": 1.0587352244182657,
+      "lrd": 1.7319737952938017,
+      "meanNeighborLrd": 1.8337016648469384,
+      "kDistance": 0.5783956659099165,
+      "lof_verdict": "miss",
+      "global_verdict": "miss",
+      "neighbors": {
+        "WS": 10
+      }
+    },
+    {
+      "case": "backup",
+      "label": "Scheduled backup",
+      "truth": "benign",
+      "point": [
+        2.2136,
+        -0.4186,
+        2.1364
+      ],
+      "lof": 2.1621741708188082,
+      "lrd": 0.7652218142874115,
+      "meanNeighborLrd": 1.6545428417993482,
+      "kDistance": 1.5397369252917745,
+      "lof_verdict": "fp",
+      "global_verdict": "ok",
+      "neighbors": {
+        "WS": 10
+      }
+    }
+  ],
+  "normal_traffic": {
+    "n": 2000,
+    "lof_false_alarms": 37,
+    "global_false_alarms": 34,
+    "per_group": [
+      {
+        "group": "Proxy servers",
+        "n": 313,
+        "lofFp": 3,
+        "globalFp": 34
+      },
+      {
+        "group": "Workstations",
+        "n": 1127,
+        "lofFp": 24,
+        "globalFp": 0
+      },
+      {
+        "group": "POS kiosks",
+        "n": 560,
+        "lofFp": 10,
+        "globalFp": 0
+      }
+    ]
+  },
+  "k_sweep_beacon": [
+    {
+      "k": 4,
+      "lof": 3.069319903925898,
+      "global_flags": false
+    },
+    {
+      "k": 6,
+      "lof": 2.9653893722887252,
+      "global_flags": false
+    },
+    {
+      "k": 8,
+      "lof": 2.987253406890354,
+      "global_flags": false
+    },
+    {
+      "k": 10,
+      "lof": 3.0008060785396355,
+      "global_flags": false
+    },
+    {
+      "k": 15,
+      "lof": 2.889313769614287,
+      "global_flags": false
+    },
+    {
+      "k": 20,
+      "lof": 2.759409205542993,
+      "global_flags": false
+    },
+    {
+      "k": 30,
+      "lof": 2.5079635164525094,
+      "global_flags": false
+    }
+  ],
+  "timing_ms": {
+    "fit": 19.149268,
+    "per_query": 0.05199692
+  }
+}

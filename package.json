@@ -1,0 +1,15 @@
+{
+  "name": "lof-field",
+  "version": "1.0.0",
+  "description": "Proof-of-concept Local Outlier Factor (LOF) anomaly detector with a live 3D demo",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "python3 -m http.server 8000",
+    "cases": "node cli/run_cases.js",
+    "test": "node --test tests/test_lof.js",
+    "export": "node cli/export_data.js",
+    "crosscheck": "node cli/export_data.js && python3 tests/crosscheck_sklearn.py"
+  }
+}
