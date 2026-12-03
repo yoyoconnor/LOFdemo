@@ -81,6 +81,12 @@ body{background:var(--void);color:var(--fg);font-family:var(--f-mono);overflow:h
 .tune input::-moz-range-track{height:1px;background:var(--faint)}
 .tune input::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:var(--fg)}
 .tune input::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:var(--fg)}
+.seedrow{display:flex;align-items:center;gap:10px}
+.seedrow label{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+#seed{width:90px;font:400 12px var(--f-mono);color:var(--fg);background:transparent;border:0;border-bottom:1px solid var(--faint);padding:4px 2px;font-variant-numeric:tabular-nums}
+#seed:focus-visible{outline:1px solid var(--ice);outline-offset:2px}
+#seedGo{all:unset;cursor:pointer;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--faint);padding:6px 10px;border-radius:999px}
+#seedGo:hover{border-color:var(--fg)}#seedGo:focus-visible{outline:1px solid var(--ice)}
 #pause{all:unset;cursor:pointer;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--faint);padding:6px 10px;border-radius:999px}
 #pause:focus-visible{outline:1px solid var(--ice)}
 
@@ -175,12 +181,17 @@ body{background:var(--void);color:var(--fg);font-family:var(--f-mono);overflow:h
       </div>
       <div class="sec">
         <button type="button" id="replay">Replay story</button>
-        <span class="lbl" id="status">Novelty mode · k <b>10</b> · τ <b>1.80</b></span>
+        <span class="lbl" id="status">Novelty mode · k <b>10</b> · τ <b>1.80</b> · seed <b>2026</b></span>
         <div class="tune">
           <label for="k">k <output id="kOut">10</output><input id="k" type="range" min="4" max="30" value="10"></label>
           <label for="tau">τ <output id="tauOut">1.80</output><input id="tau" type="range" min="1.2" max="3.5" step="0.05" value="1.8"></label>
           <label for="rate">Rate <output id="rateOut">4/s</output><input id="rate" type="range" min="1" max="14" value="4"></label>
           <button id="pause" type="button">Pause</button>
+        </div>
+        <div class="seedrow">
+          <label for="seed">Seed</label>
+          <input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric" value="2026">
+          <button id="seedGo" type="button">Restart stream</button>
         </div>
       </div>
     </div>
@@ -213,7 +224,14 @@ function fit(){model=LOF.fit(ref,K);kd=model.kDistance;lrd=model.lrd;gTau=LOF.gl
 function score(q){const r=LOF.score(model,q);return{lof:r.lof,lrdq:r.lrd,meanN:r.meanNeighborLrd,nbrs:r.neighbors,kdq:r.kDistance};}
 fit();
 const ATT={};
-for(const [key,c] of Object.entries(Scenario.CASES))ATT[key]={label:key==='peer'?null:c.label,truth:c.truth,g:c.group,f:()=>c.generate(Math.random,REF)};
+/* Seed setting: two seeded streams, so the same seed gives the same host-hours in the same order.
+   streamRng drives ordinary traffic and the automatic attacks; caseRng drives injected test cases.
+   Set it in the panel, or with ?seed=1234 in the address bar. */
+const DEFAULT_SEED=2026;
+let SEED=DEFAULT_SEED,streamRng,caseRng;
+function reseed(s){SEED=s;streamRng=mulberry32(s);caseRng=mulberry32((s^0x9E3779B9)>>>0);}
+{const q=parseInt(new URLSearchParams(location.search).get('seed'),10);reseed(Number.isInteger(q)&&q>=0?q:DEFAULT_SEED);}
+for(const [key,c] of Object.entries(Scenario.CASES))ATT[key]={label:key==='peer'?null:c.label,truth:c.truth,g:c.group,f:()=>c.generate(caseRng,REF)};
 
 /* ================= renderer + post ================= */
 let renderer;
@@ -351,15 +369,15 @@ stage.addEventListener('wheel',e=>{e.preventDefault();rig.rGoal=Math.min(60,Math
 const HOT=new THREE.Color(3.2,.75,.42),AMB=new THREE.Color(2.6,1.45,.38),VIO=new THREE.Color(1.4,.95,2.8),WHITE=new THREE.Color(2.4,2.6,3.0),ICE=new THREE.Color(.9,1.6,2.2);
 const vCol={tp:HOT,fp:AMB,miss:VIO,ok:ICE},vCss={tp:'var(--hot)',fp:'var(--amber)',miss:'var(--violet)',ok:'var(--ice)'},vWord={tp:'Threat detected',fp:'False positive',miss:'Missed',ok:'Normal'};
 const events=[];let seq=0,paused=false,selected=null,pickAt=-99,clock=0;const stats={scored:0,alerts:0,fp:0,miss:0};
-const host=g=>g.prefix+'-'+(g.id==='prx'?String(1+Math.floor(Math.random()*24)).padStart(2,'0'):1000+Math.floor(Math.random()*9000));
+const host=(g,r)=>g.prefix+'-'+(g.id==='prx'?String(1+Math.floor(r()*24)).padStart(2,'0'):1000+Math.floor(r()*9000));
 function emit(kind){
-  if(!freeSlots.length)return null;let pos,gi,truth='normal',label=null;
-  if(kind&&ATT[kind]){const a=ATT[kind];pos=a.f();gi=a.g;truth=a.truth;label=a.label;}
-  else{const r=Math.random();gi=r<GROUPS[0].w?0:r<GROUPS[0].w+GROUPS[1].w?1:2;pos=sample(GROUPS[gi]);}
+  if(!freeSlots.length)return null;let pos,gi,truth='normal',label=null,name;
+  if(kind&&ATT[kind]){const a=ATT[kind];pos=a.f();gi=a.g;truth=a.truth;label=a.label;name=host(GROUPS[gi],caseRng);}
+  else{const ev=Scenario.normalEvent(streamRng);gi=ev.group;pos=ev.point;name=host(GROUPS[gi],streamRng);}
   const target=toV(pos),dir=new THREE.Vector3(gauss(),Math.abs(gauss())*.6+.3,gauss()).normalize();
   const start=dir.multiplyScalar(26);
   const ctrl=start.clone().lerp(target,.45).add(new THREE.Vector3(gauss()*4,3+Math.random()*4,gauss()*4));
-  const e={id:++seq,kind:kind||'normal',gi,truth,label,host:host(GROUPS[gi]),q:pos,target,start,ctrl,pos:start.clone(),t:0,dur:RM?.4:1.5+Math.random()*.7,phase:'fly',age:0,slot:freeSlots.pop(),trail:[]};
+  const e={id:++seq,kind:kind||'normal',gi,truth,label,host:name,q:pos,target,start,ctrl,pos:start.clone(),t:0,dur:RM?.4:1.5+Math.random()*.7,phase:'fly',age:0,slot:freeSlots.pop(),trail:[]};
   events.push(e);return e;
 }
 const bez=(e,t)=>{const u=1-t;return new THREE.Vector3(u*u*e.start.x+2*u*t*e.ctrl.x+t*t*e.target.x,u*u*e.start.y+2*u*t*e.ctrl.y+t*t*e.target.y,u*u*e.start.z+2*u*t*e.ctrl.z+t*t*e.target.z);};
@@ -405,7 +423,24 @@ const dock=$('dock'),pill=$('pill');
 const toggle=o=>{const on=o??!dock.classList.contains('open');dock.classList.toggle('open',on);pill.setAttribute('aria-expanded',on);};
 pill.onclick=()=>toggle();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(story.active){if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();story.next();}if(e.key==='Escape')story.finish();return;}if(e.key==='h'||e.key==='H')toggle();if(e.key==='Escape')toggle(false);});
-const setStatus=()=>$('status').innerHTML=`Novelty mode · k <b>${K}</b> · τ <b>${TAU.toFixed(2)}</b>`;
+const setStatus=()=>$('status').innerHTML=`Novelty mode · k <b>${K}</b> · τ <b>${TAU.toFixed(2)}</b> · seed <b>${SEED}</b>`;
+/* Restart the stream from a seed: clears live host-hours, alerts and totals; the reference set is unchanged. */
+function resetStream(s){
+  reseed(s);
+  for(const e of events){M.makeScale(0,0,0);live.setMatrixAt(e.slot,M);freeSlots.push(e.slot);if(e.fx)e.fx.dead=true;}
+  events.length=0;live.instanceMatrix.needsUpdate=true;
+  if(selected&&selected.li)selected.li.classList.remove('sel');selected=null;
+  callouts.forEach(c=>c.el.remove());callouts.length=0;
+  for(const k in stats)stats[k]=0;tally();tick.innerHTML='';
+  seq=0;sinceAtk=0;acc=0;goal=0;pickAt=-99;
+  $('rHost').textContent='—';$('rGroup').textContent='waiting for first host-hour';$('rVerdict').textContent='';$('rFormula').innerHTML='LOF<sub>k</sub>(q) = mean lrd(o) ÷ lrd(q)';$('rWhy').textContent='';
+  setStatus();
+}
+const seedIn=$('seed');seedIn.value=SEED;
+const applySeed=()=>{const v=parseInt(seedIn.value,10);if(!Number.isInteger(v)||v<0||v>999999){seedIn.setCustomValidity('Use a whole number from 0 to 999999');seedIn.reportValidity();return;}seedIn.setCustomValidity('');resetStream(v);};
+$('seedGo').onclick=applySeed;
+seedIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applySeed();}});
+setStatus();
 $('k').oninput=ev=>{K=+ev.target.value;$('kOut').textContent=K;fit();setStatus();events.forEach(e=>{if(e.r)e.r=score(e.q)});if(selected)select(selected);};
 $('tau').oninput=ev=>{TAU=+ev.target.value;$('tauOut').textContent=TAU.toFixed(2);setStatus();};
 $('rate').oninput=ev=>{rate=+ev.target.value;$('rateOut').textContent=rate+'/s';};
@@ -428,7 +463,7 @@ function frame(now){
   glowMat.uniforms.time.value=clock;
   // spawn
   if(!paused&&clock>1.6){acc+=dt*(story.active?story.rate:rate);while(acc>=1){acc-=1;sinceAtk++;
-    if(!story.active&&sinceAtk>9&&Math.random()<.13){sinceAtk=0;emit(['beacon','exfil','lateral','slow','backup','beacon','exfil'][Math.floor(Math.random()*7)]);}else emit();}}
+    if(!story.active&&sinceAtk>9&&streamRng()<.13){sinceAtk=0;const ks=['beacon','exfil','lateral','slow','backup','beacon','exfil'];emit(ks[Math.floor(streamRng()*ks.length)]);}else emit();}}
   // reference assemble intro
   for(let i=0;i<N;i++){const g=GROUPS[refG[i]];let t=RM?1:Math.min(1,Math.max(0,(clock-refDelay[i])/1.4));const e=1-Math.pow(1-t,4);
     Pv.copy(refFrom[i]).lerp(refHome[i],e);const hl=selected&&selected.phase!=='fly'&&selected.r.nbrs.includes(i)?1.6:1;

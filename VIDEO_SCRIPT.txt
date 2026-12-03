@@ -54,7 +54,7 @@ PART 4: RESULTS AND LIMITATIONS (~1 min 15 sec)
 
 (1) [Terminal: false-alarm section of cases.txt] The results matched what we expected. LOF caught the kiosk the global rule missed. On two thousand normal host-hours, both detectors raised about two percent false alarms. But the global rule put every one of them on proxies and never looked inside the kiosk group. LOF spread them evenly.
 
-(2) [Terminal: crosscheck_sklearn.py output] To verify our implementation, we compared it with scikit-learn on over five hundred test points. The scores matched to about twelve decimal places. Performance was fine at this size: about fifty microseconds to score each host-hour on our laptop.
+(2) [Terminal: crosscheck_sklearn.py output] To verify our implementation, we compared it with scikit-learn on over five hundred test points. The scores matched to about twelve decimal places. Performance was fine at this size: well under a tenth of a millisecond to score each host-hour on our laptop.
 
 (3) [README limitations] Our limitations: the data is simulated, there are only three features, and brute-force search won't scale to the two hundred forty thousand host-hours a day a large company produces. We also picked k and the threshold by hand.
 

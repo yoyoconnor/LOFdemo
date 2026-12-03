@@ -70,6 +70,9 @@ Open **http://localhost:8000**. (Opening `index.html` directly also works in mos
 | <kbd>H</kbd> or the chip at bottom left | Open the control panel |
 | <kbd>1</kbd>–<kbd>5</kbd> | Inject: kiosk beacon, exfiltration, lateral sweep, slow & low, backup job |
 | Panel sliders | Change k, the alert threshold τ, and the event rate (k refits the model live) |
+| Panel **Seed** box + **Restart stream** | Restart the live stream from a seed (default 2026) |
+
+**Seed setting.** The live stream and the injected test cases come from seeded random generators, so the same seed always produces the same host-hours in the same order. Change it in the panel and press **Restart stream** (or <kbd>Enter</kbd>), or open the page with a seed in the address, e.g. `http://localhost:8000/?seed=42`. Restarting clears the live host-hours and totals; the 290-point reference set never changes. Injected cases have their own stream, so pressing <kbd>1</kbd> as the first injection after a restart always gives the same kiosk beacon for that seed. (When cases appear in the live stream depends on the event rate and on when you press keys, so the order is reproducible for the same actions, not the timing.)
 
 Selecting any alert shows its local reachability density, its neighbours' mean density, the LOF ratio, which peer groups its k neighbours came from, and whether the global k-NN baseline would flag it.
 
@@ -158,11 +161,11 @@ Scores near 1 mean q is as dense as its neighbours. Scores well above 1 mean its
 | Decision | Why |
 |---|---|
 | **Novelty mode** with a fixed reference | New host-hours never join the reference, so a burst of similar attacks can't shield each other (Section IV-C). Matches how a SOC would monitor continuously. |
-| **Brute-force neighbour search** | Exact and simple. At 290 reference points it takes about 50 µs per query. Section V explains why real deployments need indexes or GPUs. |
+| **Brute-force neighbour search** | Exact and simple. At 290 reference points it scores a host-hour in well under 0.1 ms (27 µs on an M-series MacBook Air). Section V explains why real deployments need indexes or GPUs. |
 | Neighbour sets of **exactly k** points; ties broken by index | Matches scikit-learn, so results are directly comparable. The original definition includes every point tied at the k-distance; with continuous random features, ties don't occur. |
 | 10⁻¹⁰ added to the mean reachability distance | Keeps duplicate points finite. scikit-learn uses the same constant. |
 | **Global k-NN baseline** at the 98th percentile of reference k-distances | Gives a concrete "global threshold" detector to compare against. |
-| Seeded data generator | Every run of the CLI and the tests produces identical numbers. |
+| Seeded data generator | Every run of the CLI and the tests produces identical numbers, and the demo's seed setting makes its live stream repeatable. |
 | One module shared by the browser and Node | The demo and the tests run literally the same LOF code. |
 
 **The simulated data** (`src/scenario.js`): 3 scaled features per host-hour (outbound bytes, unique destinations, processes spawned). Proxies: 60 points, wide spread. Workstations: 150, medium. Kiosks: 80, tight. Units are arbitrary; LOF only uses relative distances.
