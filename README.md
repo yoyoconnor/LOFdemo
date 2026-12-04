@@ -4,6 +4,7 @@
 **Paper:** *Local Outlier Factor for Cybersecurity: Algorithmic Foundations and EDR/SIEM Applications*  
 **Team:** Connor Barbaccia, Jackson Borth, Ella Dierlam, Warren "Sam" Flenniken, Isabella Nigro, Kinnari Patel (University of Alabama)  
 **Language:** JavaScript. The algorithm, the demo, the command-line runner and the unit tests are all JavaScript (Node.js 18+ and any modern browser). Python is used only for the optional scikit-learn cross-check and to serve the demo locally. A full Python port of the algorithm and test runner is in [`in-python/`](in-python/).  
+**Live demo:** https://lofdemo.vercel.app/  
 **Video:** the recorded demonstration is submitted separately with this code.
 
 ![The demo catching a kiosk beacon that a global threshold misses](sample_output/demo_beacon_alert.png)
