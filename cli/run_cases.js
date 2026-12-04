@@ -93,6 +93,11 @@ function run(o) {
 
 function pct(a, n) { return n ? (100 * a / n).toFixed(1) + '%' : '-'; }
 const VERDICT = { tp: 'CAUGHT', fp: 'FALSE ALARM', miss: 'MISSED', ok: 'no alert' };
+// Colour only when printing to a terminal (never in files or pipes); NO_COLOR turns it off.
+const COLOR = process.stdout.isTTY && !process.env.NO_COLOR;
+const paint = (code, text) => COLOR ? `\x1b[${code}m${text}\x1b[0m` : text;
+const VCOLOR = { tp: '1;31', fp: '1;33', miss: '1;35', ok: '2' };
+const verdictCell = v => paint(VCOLOR[v], VERDICT[v].padEnd(13));
 
 function print(res) {
   const p = res.params;
@@ -105,11 +110,11 @@ function print(res) {
     const nb = Object.entries(c.neighbors).map(([g, n]) => `${g}x${n}`).join(' ');
     console.log(
       c.label.padEnd(26), c.truth.padEnd(8), c.lof.toFixed(3).padStart(6), c.lrd.toFixed(3).padStart(8),
-      c.meanNeighborLrd.toFixed(3).padStart(12), c.kDistance.toFixed(3).padStart(7), ' ' + VERDICT[c.lof_verdict].padEnd(13),
-      VERDICT[c.global_verdict].padEnd(13), nb);
+      c.meanNeighborLrd.toFixed(3).padStart(12), c.kDistance.toFixed(3).padStart(7), ' ' + verdictCell(c.lof_verdict),
+      verdictCell(c.global_verdict), nb);
   }
   const t = res.normal_traffic;
-  console.log(`\nOrdinary traffic: ${t.n} normal host-hours scored`);
+  console.log(paint('1', `\nOrdinary traffic: ${t.n} normal host-hours scored`));
   console.log(`  LOF false alarms:          ${t.lof_false_alarms} (${pct(t.lof_false_alarms, t.n)})`);
   console.log(`  Global k-NN false alarms:  ${t.global_false_alarms} (${pct(t.global_false_alarms, t.n)})`);
   for (const g of t.per_group) console.log(`    ${g.group.padEnd(14)} n=${String(g.n).padStart(5)}   LOF ${pct(g.lofFp, g.n).padStart(6)}   global ${pct(g.globalFp, g.n).padStart(6)}`);

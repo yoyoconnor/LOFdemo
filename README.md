@@ -3,6 +3,8 @@
 **Algorithm:** Local Outlier Factor (LOF), Breunig et al., ACM SIGMOD 2000
 **Paper:** *Local Outlier Factor for Cybersecurity: Algorithmic Foundations and EDR/SIEM Applications*
 **Team:** Connor Barbaccia, Jackson Borth, Ella Dierlam, Warren "Sam" Flenniken, Isabella Nigro, Kinnari Patel (University of Alabama)
+**Language:** JavaScript. The algorithm, the demo, the command-line runner and the unit tests are all JavaScript (Node.js 18+ and any modern browser). Python is used only for the optional scikit-learn cross-check and to serve the demo locally.
+**Video:** the recorded demonstration is submitted separately with this code.
 
 ![The demo catching a kiosk beacon that a global threshold misses](sample_output/demo_beacon_alert.png)
 
@@ -26,6 +28,7 @@ This project implements LOF from scratch, runs it on a simulated network, and sh
 | `cli/run_cases.js` | Runs every test case in the terminal and prints the full LOF calculation | Yes |
 | `cli/export_data.js` | Writes reference data and our scores to JSON for the cross-check | Yes |
 | `tests/test_lof.js` | 11 unit tests, including the paper's worked example and Fig. 2 | Yes |
+| `video/terminal_demo.sh` | Runs the command-line steps from the video one keypress at a time | Yes |
 | `tests/crosscheck_sklearn.py` | Compares our scores with scikit-learn's `LocalOutlierFactor` | Yes (uses scikit-learn as an independent reference) |
 | `sample_output/` | Expected output from every command, plus screenshots | Generated |
 
