@@ -1,9 +1,9 @@
 # LOF Field: Local Outlier Factor Proof of Concept
 
-**Algorithm:** Local Outlier Factor (LOF), Breunig et al., ACM SIGMOD 2000
-**Paper:** *Local Outlier Factor for Cybersecurity: Algorithmic Foundations and EDR/SIEM Applications*
-**Team:** Connor Barbaccia, Jackson Borth, Ella Dierlam, Warren "Sam" Flenniken, Isabella Nigro, Kinnari Patel (University of Alabama)
-**Language:** JavaScript. The algorithm, the demo, the command-line runner and the unit tests are all JavaScript (Node.js 18+ and any modern browser). Python is used only for the optional scikit-learn cross-check and to serve the demo locally.
+**Algorithm:** Local Outlier Factor (LOF), Breunig et al., ACM SIGMOD 2000  
+**Paper:** *Local Outlier Factor for Cybersecurity: Algorithmic Foundations and EDR/SIEM Applications*  
+**Team:** Connor Barbaccia, Jackson Borth, Ella Dierlam, Warren "Sam" Flenniken, Isabella Nigro, Kinnari Patel (University of Alabama)  
+**Language:** JavaScript. The algorithm, the demo, the command-line runner and the unit tests are all JavaScript (Node.js 18+ and any modern browser). Python is used only for the optional scikit-learn cross-check and to serve the demo locally. A full Python port of the algorithm and test runner is in [`in-python/`](in-python/).  
 **Video:** the recorded demonstration is submitted separately with this code.
 
 ![The demo catching a kiosk beacon that a global threshold misses](sample_output/demo_beacon_alert.png)
@@ -30,6 +30,7 @@ This project implements LOF from scratch, runs it on a simulated network, and sh
 | `tests/test_lof.js` | 11 unit tests, including the paper's worked example and Fig. 2 | Yes |
 | `video/terminal_demo.sh` | Runs the command-line steps from the video one keypress at a time | Yes |
 | `tests/crosscheck_sklearn.py` | Compares our scores with scikit-learn's `LocalOutlierFactor` | Yes (uses scikit-learn as an independent reference) |
+| `in-python/` | Python port of the algorithm, test network, command-line runner and tests (standard library only); gives the same scores as the JavaScript version | Yes |
 | `sample_output/` | Expected output from every command, plus screenshots | Generated |
 
 ### External libraries and what they do
@@ -148,6 +149,17 @@ ALL MATCH
 
 Across 506 queries and all 290 reference points, our implementation agrees with scikit-learn to within about 10⁻¹².
 
+### Python version
+
+Everything in sections 5 and 6 also runs in Python, with no packages to install:
+
+```bash
+python3 in-python/run_cases.py                    # same table as node cli/run_cases.js
+python3 -m unittest discover -s in-python -v      # 13 tests: the 11 above + 2 that check Python matches JavaScript
+```
+
+See [`in-python/README.md`](in-python/README.md). The Python and JavaScript scores agree to within about 10⁻¹⁵.
+
 ## 7. Implementation notes
 
 **The algorithm** (`src/lof.js`), following Section IV of the paper:
@@ -197,7 +209,6 @@ Scores near 1 mean q is as dense as its neighbours. Scores well above 1 mean its
 3. Approximate neighbour search (HNSW) and a GPU path, and measure how they change rankings near the threshold.
 4. Choose k per peer group, or use LoOP's probabilistic scores.
 5. Per-feature explanations by recomputing the score with each feature removed.
-6. A Python port of `src/lof.js`, if the course prefers Python.
 
 ## License
 
